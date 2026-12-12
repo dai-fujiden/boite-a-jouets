@@ -1,0 +1,30 @@
+{
+  "project_name": "",
+  "version": 1,
+  "published": false,
+  "category_list": ["weapon", "armor", "consumable", "material"],
+  "rarity_list": ["common", "uncommon", "rare", "epic", "legendary"],
+  "tags_list": ["fire", "water", "wind", "earth", "light", "dark"],
+  "items": [
+    {
+      "id": "",
+      "name": "",
+      "category": "",
+      "rarity": "",
+      "tags": [],
+      "description": "",
+      "size": {
+        "size_list": ["large", "medium", "small"],
+        "size": "",
+        "weight": 0
+      },
+      "stats": {
+        "attack": 0,
+        "defense": 0,
+        "price": 0
+      },
+      "drop_places": []
+    }
+  ],
+  "notes": []
+}

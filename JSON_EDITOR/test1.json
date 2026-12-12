@@ -1,0 +1,56 @@
+{
+  "project_name": "test1",
+  "version": 1,
+  "published": false,
+  "category_list": [
+    "weapon",
+    "armor",
+    "consumable",
+    "material"
+  ],
+  "rarity_list": [
+    "common",
+    "uncommon",
+    "rare",
+    "epic",
+    "legendary"
+  ],
+  "tags_list": [
+    "fire",
+    "water",
+    "wind",
+    "earth",
+    "light",
+    "dark"
+  ],
+  "items": [
+    {
+      "id": "1-1-45-14",
+      "name": "trial",
+      "category": "armor",
+      "rarity": "common",
+      "tags": "water",
+      "description": "this is a test sample",
+      "size": {
+        "size_list": [
+          "large",
+          "medium",
+          "small"
+        ],
+        "size": "large",
+        "weight": 1
+      },
+      "stats": {
+        "attack": 2,
+        "defense": 20,
+        "price": 15
+      },
+      "drop_places": [
+        "seeds of power"
+      ]
+    }
+  ],
+  "notes": [
+    "이건 실험입니다."
+  ]
+}
