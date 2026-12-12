@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JSONテンプレエディタ</title>
+<style>
+:root{--bg:#f2f4f9;--fg:#1a2033;--card:#fff;--bd:#dde2ec;--mut:#697386;--ac:#4f46e5;--acfg:#fff;--acs:rgba(79,70,229,.09);--chip:#eef1f7;--warn:#fff6dc;--warnbd:#f0c24b;--danger:#d92d4a;--sh:0 1px 2px rgba(20,25,50,.06),0 6px 18px rgba(20,25,50,.06)}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1118;--fg:#e8ebf3;--card:#171b25;--bd:#2b3241;--mut:#9aa4b8;--ac:#8b93ff;--acfg:#0c0f1d;--acs:rgba(139,147,255,.14);--chip:#212736;--warn:#3a3114;--warnbd:#b8921f;--danger:#ff7a90;--sh:0 1px 2px rgba(0,0,0,.4),0 6px 18px rgba(0,0,0,.3)}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 system-ui,"Hiragino Sans","Yu Gothic UI",Meiryo,sans-serif;-webkit-font-smoothing:antialiased}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--bd);padding:10px 18px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.brand{display:flex;align-items:center;gap:9px;font-weight:800;letter-spacing:.2px;margin-right:8px}
+.logo{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--ac),#a855f7);color:#fff;font:700 12px ui-monospace,Menlo,monospace}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+button:hover{border-color:var(--ac);background:var(--acs)}
+button.pri{background:var(--ac);color:var(--acfg);border-color:var(--ac);font-weight:600;box-shadow:0 2px 8px color-mix(in srgb,var(--ac) 35%,transparent)}
+button.pri:hover{filter:brightness(1.08);background:var(--ac)}
+button.x{color:var(--danger);padding:2px 7px;opacity:.4;background:transparent;border-color:transparent}
+button.x:hover{opacity:1;background:color-mix(in srgb,var(--danger) 12%,transparent);border-color:transparent}
+button.sm{padding:3px 10px;font-size:12px}
+button:disabled{opacity:.45;cursor:not-allowed}
+input,select,textarea{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:6px 10px;transition:border-color .15s,box-shadow .15s}
+input:hover,select:hover,textarea:hover{border-color:color-mix(in srgb,var(--ac) 45%,var(--bd))}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--ac);box-shadow:0 0 0 3px var(--acs)}
+.sep{width:1px;height:22px;background:var(--bd);margin:0 2px}
+.grow{flex:1}
+.mut{color:var(--mut)}
+#fname{font-weight:700}
+#dirty{color:var(--warnbd);font-weight:700}
+.badge{background:var(--warn);border:1px solid var(--warnbd);border-radius:999px;padding:0 10px;font-size:12px}
+.tabs,main{max-width:1000px;margin:0 auto}
+.tabs{display:flex;gap:6px;padding:16px 18px 0;align-items:center}
+.seg{display:inline-flex;background:var(--chip);border-radius:11px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;padding:5px 18px}
+.seg button:hover{background:transparent;color:var(--ac)}
+.seg button.on{background:var(--card);color:var(--ac);font-weight:700;box-shadow:var(--sh)}
+#cbtn{display:flex;gap:6px}#cbtn[hidden]{display:none}
+main{padding:12px 18px 80px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px 18px;box-shadow:var(--sh)}
+.ent{display:flex;flex-wrap:wrap;align-items:flex-start;gap:6px;margin:3px 0;padding:3px 6px;border-radius:9px}
+.ent:not(.c):hover{background:var(--acs)}
+.ent.c{display:block}
+.ent.c>.hd{margin-bottom:3px}
+.hd{display:flex;gap:5px;align-items:center}
+.bd{flex:1;min-width:180px;display:flex;align-items:center;gap:6px}
+.bd.blk{display:block;border-left:2px solid var(--bd);padding-left:14px;margin:2px 0 4px 11px;transition:border-color .15s}
+.ent.c:hover>.bd.blk{border-left-color:color-mix(in srgb,var(--ac) 55%,var(--bd))}
+.ent.col>.bd{display:none}
+.tg{width:22px;height:22px;padding:0;border:none;background:transparent;color:var(--mut);border-radius:6px;font-size:13px;line-height:1}
+.tg:hover{background:var(--acs);color:var(--ac)}
+.tgph{display:inline-block;width:22px;flex:none}
+.sum{display:none;font:12px ui-monospace,Menlo,monospace;color:var(--mut);background:var(--chip);border-radius:999px;padding:1px 10px}
+.ent.col>.hd .sum{display:inline-block}
+.kin{width:160px;font-weight:700;color:var(--ac);background:transparent;border-color:transparent}
+.kin:hover{background:var(--card)}
+.kin:focus{background:var(--card)}
+.ty{font-size:11px;padding:2px 6px;color:var(--mut);background:var(--chip);border-color:transparent;border-radius:999px}
+.idx{color:var(--ac);background:var(--acs);border-radius:999px;padding:0 9px;min-width:28px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.val{flex:1;min-width:140px}
+.bd select{min-width:160px}
+.opt{flex:1;min-width:200px}
+.list-options{display:flex;align-items:center;gap:8px;margin:5px 0 8px 30px;padding:7px 12px;border-left:3px solid var(--ac);background:var(--acs);border-radius:0 8px 8px 0}
+.list-options-label{min-width:190px;font-size:12px;color:var(--ac);font-weight:700}
+.list-options input{min-width:180px}
+.empty{background:var(--warn);border-color:var(--warnbd)}
+.add{display:flex;gap:6px;margin:8px 0 2px 28px;align-items:center}
+.add input{width:150px}
+.hint{padding:40px;text-align:center;color:var(--mut)}
+textarea.json{width:100%;min-height:60vh;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;white-space:pre;border-radius:14px;padding:14px;box-shadow:var(--sh)}
+dialog{border:1px solid var(--bd);border-radius:16px;background:var(--card);color:var(--fg);min-width:300px;max-width:90vw;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(10,14,25,.5);backdrop-filter:blur(3px)}
+dialog input,dialog textarea{width:100%;margin-top:6px}
+dialog input[type=checkbox]{width:auto;margin:0}
+dialog textarea{height:260px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+dialog menu{display:flex;flex-direction:row-reverse;justify-content:flex-start;gap:8px;padding:0;margin:14px 0 0}
+#vdlg{width:min(620px,92vw)}
+#vdlg h3{margin:0 0 4px}
+#vdlg .fld{margin:12px 0}
+#vdlg .fld>label.t{display:block;font-size:12px;font-weight:700;color:var(--mut)}
+#vdlg select{width:100%;margin-top:6px}
+#vdlg textarea{height:90px}
+.vopts{display:flex;flex-wrap:wrap;gap:6px 14px;margin:6px 0}
+.vopts label{display:flex;gap:5px;align-items:center}
+.vprev{margin-top:6px;padding:8px 12px;background:var(--chip);border-radius:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;max-height:150px;overflow:auto;word-break:break-all}
+.verr{color:var(--danger);font-size:12px;min-height:18px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:9px 18px;border-radius:999px;box-shadow:var(--sh);opacity:0;transition:opacity .25s;pointer-events:none;z-index:20;max-width:90vw}
+#toast.on{opacity:.96}
+</style>
+</head>
+<body>
+<header>
+  <span class="brand"><span class="logo">{ }</span>JSON Template Editor</span>
+  <span class="brand">{ } JSON Template Editor</span>
+  <button id="bOpen">📂 開く</button>
+  <button id="bTpl">📄 テンプレ読込</button>
+  <button id="bPaste">📋 テンプレ貼付</button>
+  <button id="bSample">サンプル</button>
+  <button id="bReset" title="読み込んだテンプレの初期状態に戻す">↺ テンプレから新規</button>
+  <span class="sep"></span>
+  <button id="bSave" class="pri">💾 上書き保存</button>
+  <button id="bSaveAs">名前を付けて保存</button>
+  <button id="bVar" title="ある変数だけを変えたJSONを複数まとめて作る">🔀 バリエーション生成</button>
+  <select id="indent" title="インデント"><option value="2">インデント 2</option><option value="4">インデント 4</option><option value="tab">インデント Tab</option></select>
+  <span class="grow"></span>
+  <span id="fname"></span><span id="tplBadge" class="badge" hidden>テンプレ：保存時に名前を指定</span><span id="dirty" class="mut"></span>
+</header>
+<div class="tabs"><div class="seg"><button id="tF" class="on">フォーム</button><button id="tJ">JSON</button></div><span class="grow"></span><span id="cbtn"><button id="bExp" class="sm">⊞ すべて展開</button><button id="bCol" class="sm">⊟ すべて折りたたむ</button></span></div>
+<main>
+  <div id="form" class="card"></div>
+  <div id="jwrap" hidden><textarea id="jta" class="json" spellcheck="false"></textarea><div id="jerr" class="mut"></div></div>
+</main>
+<dialog id="dlg"><form method="dialog"><div id="dmsg"></div><input id="din"><textarea id="dta"></textarea><menu><button value="ok" class="pri">OK</button><button value="cancel">キャンセル</button></menu></form></dialog>
+<dialog id="vdlg"><form method="dialog">
+  <h3>🔀 バリエーション一括生成</h3>
+  <div class="mut">現在の内容をベースに、選んだ変数<b>だけ</b>を変えたJSONを値の数だけ作ります。他の変数は現在の値のままです。</div>
+  <div class="fld"><label class="t" for="vVar">変更する変数</label><select id="vVar"></select></div>
+  <div class="fld" id="vValBox"></div>
+  <div class="fld"><label class="t" for="vPat">ファイル名パターン（.json は自動付与）</label>
+    <input id="vPat" value="{base}_{value}">
+    <div class="mut" style="font-size:12px">使えるもの: {base}=元の名前 / {value}=値 / {n}=連番 / {path}=変数のパス</div></div>
+  <div class="fld"><label class="t">生成されるファイル</label><div id="vPrev" class="vprev"></div></div>
+  <div id="vErr" class="verr"></div>
+  <menu>
+    <button type="button" id="vZip" class="pri">🗜 ZIPで保存</button>
+    <button type="button" id="vDir">📁 フォルダに保存</button>
+    <button value="cancel">閉じる</button>
+  </menu>
+</form></dialog>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s);
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const clone=v=>JSON.parse(JSON.stringify(v));
+const typeOf=v=>v===null?'null':Array.isArray(v)?'array':typeof v;
+const defVal=t=>({string:'',number:0,boolean:false,object:{},array:[],null:null})[t];
+const TYPES=[['string','文字列'],['number','数値'],['boolean','真偽'],['object','オブジェクト'],['array','配列'],['null','null']];
+const S={data:{},tpl:null,tplName:'',name:'',handle:null,isTpl:false,dirty:false};
+const JF={types:[{description:'JSON',accept:{'application/json':['.json']}}]};
+
+/* ---------- util ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600)}
+function ask(msg,def,area){return new Promise(r=>{const d=$('#dlg');$('#dmsg').textContent=msg;const i=$('#din'),a=$('#dta');
+  i.hidden=area||def==null;a.hidden=!area;i.value=def||'';a.value='';d.returnValue='';
+  d.onclose=()=>r(d.returnValue==='ok'?(area?a.value:def==null?true:i.value):null);d.showModal();(area?a:i).focus()})}
+function dirty(){S.dirty=true;bar()}
+function bar(){$('#fname').textContent=S.name||'(無題)';$('#tplBadge').hidden=!S.isTpl;$('#dirty').textContent=S.dirty?'● 未保存':''}
+function emptied(v){if(Array.isArray(v))return[];if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=k.endsWith('_list')?clone(v[k]):emptied(v[k]);return o}return defVal(typeOf(v))}
+function convert(v,t){const o=v!==null&&typeof v==='object';
+  if(t==='string')return v==null||o?'':String(v);
+  if(t==='number'){const n=Number(v);return o||v===null||isNaN(n)?0:n}
+  if(t==='boolean')return o?false:v==='false'?false:!!v;
+  return defVal(t)}
+function findList(k,ctx){if(k==null)return null;for(let i=ctx.length-1;i>=0;i--){const l=ctx[i][k+'_list'];if(Array.isArray(l))return l}return null}
+const isOptArr=v=>Array.isArray(v)&&v.every(x=>x===null||typeof x!=='object');
+
+/* ---------- form rendering ---------- */
+const P=[],COL=new Set(),ALLC=[];
+const sid=k=>P.concat(k).join('\u0001');
+function toggler(e,id){ALLC.push(id);const b=el('button','tg');b.type='button';
+  const sync=()=>{const c=COL.has(id);e.classList.toggle('col',c);b.textContent=c?'▸':'▾';b.title=c?'展開':'折りたたむ'};
+  b.onclick=()=>{COL.has(id)?COL.delete(id):COL.add(id);sync()};sync();return b}
+function summ(v){const a=Array.isArray(v);
+  const n=a?v.length+' 件':Object.keys(v).filter(k=>!(k.endsWith('_list')&&Array.isArray(v[k]))).length+' 項目';
+  return el('span','sum',a?'[ '+n+' ]':'{ '+n+' }')}
+function typeSel(cur,fn){const s=el('select','ty');TYPES.forEach(([v,l])=>{const o=el('option',null,l);o.value=v;s.append(o)});s.value=cur;s.onchange=()=>fn(s.value);return s}
+function delBtn(fn){const b=el('button','x sm','✕');b.title='削除';b.onclick=fn;return b}
+function rename(o,k,nk){if(!nk||nk===k)return;if(nk in o){toast('同名のキーがあります');return}
+  const es=Object.entries(o);for(const x in o)delete o[x];es.forEach(([a,b])=>{o[a===k?nk:a]=b});dirty()}
+
+function listValues(v){
+  // 正しいJSON配列に加え、キーを選択肢とするオブジェクト形式も扱う。
+  if(Array.isArray(v)) return v.filter(x=>x===null||['string','number','boolean'].includes(typeof x)).map(x=>x==null?'':String(x));
+  if(v&&typeof v==='object') return Object.keys(v);
+  return null;
+}
+function selectUI(bd,par,key,opts){
+  const s=el('select','val');
+  const cur=par[key]==null?'':String(par[key]);
+  const placeholder=el('option',null,'— 選択してください —');
+  placeholder.value='';
+  s.append(placeholder);
+  const values=[...opts];
+  if(cur!==''&&!values.includes(cur)) values.push(cur);
+  values.forEach(x=>{
+    const o=el('option',null,opts.includes(x)?x:'（選択肢外）'+x);
+    o.value=x;
+    s.append(o);
+  });
+  s.value=cur;
+  s.classList.toggle('empty',cur==='');
+  s.onchange=()=>{
+    // 選択値は対応する変数に文字列として格納する。
+    par[key]=s.value;
+    s.classList.toggle('empty',s.value==='');
+    dirty();
+  };
+  bd.append(s);
+}
+function fill(bd,par,key,ctx,lk){
+  const v=par[key],t=typeOf(v);
+  // 同一オブジェクト内の「変数名_list」を最優先で探す。
+  // 変数の初期値が [] でも、対応する _list があればプルダウンにする。
+  const ownList=key!=null&&!String(key).endsWith('_list')?listValues(par[key+'_list']):null;
+  const inheritedRaw=lk!=null?findList(lk,ctx):null;
+  const opts=ownList!==null?ownList:listValues(inheritedRaw);
+  if(opts!==null&&!String(key).endsWith('_list')){
+    selectUI(bd,par,key,opts);
+    return;
+  }
+  if(t==='object'){bd.classList.add('blk');objectUI(bd,v,[...ctx,v]);return}
+  if(t==='array'){bd.classList.add('blk');arrayUI(bd,v,ctx,lk);return}
+  if(t==='string'){const i=el('input','val');i.value=v;i.classList.toggle('empty',v==='');
+    i.oninput=()=>{par[key]=i.value;i.classList.toggle('empty',i.value==='');dirty()};bd.append(i);return}
+  if(t==='number'){const i=el('input','val');i.type='number';i.step='any';i.value=v;
+    i.oninput=()=>{par[key]=i.value===''?null:Number(i.value);dirty()};bd.append(i);return}
+  if(t==='boolean'){const l=el('label');const c=el('input');c.type='checkbox';c.checked=v;const sp=el('span',null,' '+v);
+    c.onchange=()=>{par[key]=c.checked;sp.textContent=' '+c.checked;dirty()};l.append(c,sp);bd.append(l);return}
+  bd.append(el('span','mut','null'))
+}
+function optEditor(a){const w=el('div','bd');const i=el('input','opt');i.value=(listValues(a)||[]).join(', ');i.placeholder='選択肢をカンマ区切りで入力';
+  i.onchange=()=>{const values=i.value.split(',').map(s=>s.trim()).filter(Boolean);
+    if(Array.isArray(a))a.splice(0,a.length,...values);
+    else{toast('選択肢の編集にはJSON配列を使用してください');return}
+    dirty();render()};
+  w.append(el('span','mut','▼ プルダウン選択肢：'),i);return w}
+
+function objectUI(w,o,ctx){
+  const keys=Object.keys(o);
+  const renderedLists=new Set();
+
+  function renderEntry(k){
+    const v=o[k],t=typeOf(v),c=t==='object'||t==='array';
+    const e=el('div','ent'+(c?' c':'')),h=el('div','hd');
+    const ki=el('input','kin');ki.value=k;ki.onchange=()=>{rename(o,k,ki.value.trim());render()};
+    const bd=el('div','bd');P.push(k);const id=sid(k);fill(bd,o,k,ctx,k);P.pop();
+    const nest=c&&bd.classList.contains('blk');
+    h.append(nest?toggler(e,id):el('span','tgph'),ki,typeSel(t,nt=>{o[k]=convert(v,nt);dirty();render()}),delBtn(()=>{delete o[k];dirty();render()}));
+    if(nest)h.append(summ(v));
+    e.append(h);e.append(bd);
+    w.append(e);
+
+    // 対応する「変数名_list」は、変数のすぐ下に専用欄として表示する。
+    const listKey=k+'_list';
+    if(Object.prototype.hasOwnProperty.call(o,listKey)){
+      const listValue=o[listKey];
+      if(Array.isArray(listValue)){
+        renderedLists.add(listKey);
+        const panel=el('div','list-options');
+        panel.append(el('span','list-options-label','▼ プルダウン候補（'+listKey+'）'));
+        const editor=optEditor(listValue);
+        panel.append(editor);
+        w.append(panel);
+      }
+    }
+  }
+
+  // _listキーは通常のキー編集行から除外し、対応する変数の直下にまとめる。
+  keys.forEach(k=>{
+    if(k.endsWith('_list'))return;
+    renderEntry(k);
+  });
+
+  // 対応する変数がない _list は、誤って通常項目と混同しないよう別枠で表示。
+  keys.forEach(k=>{
+    if(!k.endsWith('_list')||renderedLists.has(k))return;
+    const v=o[k];
+    if(Array.isArray(v)){
+      const panel=el('div','list-options');
+      panel.append(el('span','list-options-label','⚠ 対応する変数がないリスト（'+k+'）'));
+      panel.append(optEditor(v));
+      w.append(panel);
+    }else{
+      // 配列以外の _list は従来どおり通常のJSON項目として編集可能にする。
+      const t=typeOf(v),e=el('div','ent'),h=el('div','hd');
+      const ki=el('input','kin');ki.value=k;ki.onchange=()=>{rename(o,k,ki.value.trim());render()};
+      h.append(ki,typeSel(t,nt=>{o[k]=convert(v,nt);dirty();render()}),delBtn(()=>{delete o[k];dirty();render()}));
+      e.append(h);const bd=el('div','bd');fill(bd,o,k,ctx,k);e.append(bd);w.append(e);
+    }
+  });
+
+  const f=el('div','add');const ni=el('input');ni.placeholder='新しいキー名';
+  const ts=typeSel('string',()=>{});const b=el('button','sm','＋ キー追加');
+  b.onclick=()=>{const n=ni.value.trim();if(!n||n in o){toast(n?'同名のキーがあります':'キー名を入力してください');return}
+    o[n]=n.endsWith('_list')&&ts.value==='string'?[]:defVal(ts.value);dirty();render()};
+  ni.onkeydown=e=>{if(e.key==='Enter')b.click()};
+  f.append(ni,ts,b);w.append(f)
+}
+function arrayUI(w,a,ctx,key){
+  a.forEach((v,i)=>{
+    const t=typeOf(v),c=t==='object'||t==='array';
+    const e=el('div','ent'+(c?' c':'')),h=el('div','hd');
+    const mv=(d,s)=>{const b=el('button','sm',s);b.onclick=()=>{const j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];dirty();render()};return b};
+    const bd=el('div','bd');P.push(i);const id=sid(i);fill(bd,a,i,ctx,key);P.pop();
+    const nest=c&&bd.classList.contains('blk');
+    h.append(nest?toggler(e,id):el('span','tgph'),el('span','idx','#'+(i+1)),typeSel(t,nt=>{a[i]=convert(v,nt);dirty();render()}),mv(-1,'↑'),mv(1,'↓'),delBtn(()=>{a.splice(i,1);dirty();render()}));
+    if(nest)h.append(summ(v));
+    e.append(h);e.append(bd);w.append(e)});
+  const f=el('div','add');const ts=typeSel(a.length?typeOf(a[0]):'string',()=>{});const b=el('button','sm','＋ 追加');
+  b.onclick=()=>{a.push(a.length&&typeOf(a[0])===ts.value?emptied(a[0]):defVal(ts.value));dirty();render()};
+  f.append(ts,b);w.append(f)}
+
+function render(){
+  const root=$('#form');root.textContent='';P.length=0;ALLC.length=0;
+  const d=S.data;
+  if(d&&typeof d==='object'&&!Array.isArray(d)){
+    if(!Object.keys(d).length&&!S.name){root.append(el('div','hint','「テンプレ読込」「テンプレ貼付」「サンプル」または「開く」から始めてください'));return}
+    objectUI(root,d,[d])}
+  else if(Array.isArray(d))arrayUI(root,d,[],null);
+  else{const h={r:d};const bd=el('div','bd');fill(bd,h,'r',[],null);root.append(bd)}
+  bar()}
+
+/* ---------- file I/O ---------- */
+function parse(text){
+  try{return JSON.parse(text)}catch(e){
+    const fixed=text.replace(/\{\s*("(?:[^"\\]|\\.)*"(?:\s*,\s*"(?:[^"\\]|\\.)*")*)\s*\}/g,'[$1]');
+    try{const v=JSON.parse(fixed);toast('{"a","b"} 形式を配列に補正しました');return v}catch(e2){throw e}}}
+async function pick(){
+  if(window.showOpenFilePicker){
+    try{const[h]=await showOpenFilePicker(JF);const f=await h.getFile();return{text:await f.text(),name:f.name,handle:h}}
+    catch(e){if(e.name==='AbortError')return null}}
+  return new Promise(res=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';
+    i.onchange=async()=>{const f=i.files[0];res(f?{text:await f.text(),name:f.name,handle:null}:null)};i.oncancel=()=>res(null);i.click()})}
+async function guard(){return !S.dirty||await ask('未保存の変更があります。破棄して読み込みますか？')}
+function load(text,name,handle,tpl){
+  let v;try{v=parse(text)}catch(e){toast('JSONの解析に失敗: '+e.message);return}
+  S.data=v;S.name=name;S.handle=handle;S.isTpl=tpl;S.dirty=false;
+  if(tpl){S.tpl=clone(v);S.tplName=name}
+  render();toast((tpl?'テンプレを読み込みました: ':'開きました: ')+name)}
+async function openFile(tpl){if(!await guard())return;const r=await pick();if(r)load(r.text,r.name,tpl?null:r.handle,tpl)}
+const fmt=v=>JSON.stringify(v,null,$('#indent').value==='tab'?'\t':+$('#indent').value)+'\n';
+const out=()=>fmt(S.data);
+async function writeH(h,t){const w=await h.createWritable();await w.write(t);await w.close()}
+function dlBlob(name,blob){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+function dl(name,t){dlBlob(name,new Blob([t],{type:'application/json'}))}
+async function save(){
+  if(S.isTpl||!S.name)return saveAs();
+  try{const t=out();if(S.handle)await writeH(S.handle,t);else dl(S.name,t);S.dirty=false;bar();toast((S.handle?'上書き保存しました: ':'ダウンロードしました: ')+S.name)}
+  catch(e){toast('保存に失敗: '+e.message)}}
+async function saveAs(){
+  const base=(S.name||'new').replace(/\.json$/i,'');const sug=S.isTpl||!S.name?base+'_new.json':S.name;const t=out();
+  if(window.showSaveFilePicker){
+    try{const h=await showSaveFilePicker({...JF,suggestedName:sug});await writeH(h,t);
+      S.handle=h;S.name=h.name;S.isTpl=false;S.dirty=false;bar();toast('保存しました: '+h.name);return}
+    catch(e){if(e.name==='AbortError')return}}
+  let n=await ask('保存するファイル名',sug);if(!n)return;n=n.trim();if(!/\.json$/i.test(n))n+='.json';
+  dl(n,t);S.handle=null;S.name=n;S.isTpl=false;S.dirty=false;bar();toast('ダウンロードしました: '+n)}
+
+/* ---------- バリエーション一括生成 ---------- */
+// フォームと同じ規則（own _list → 祖先の _list）で「変更可能な変数」を列挙する。
+function collectVars(){
+  const res=[];
+  const label=p=>p.map((x,i)=>typeof x==='number'?'['+(x+1)+']':(i?'.':'')+x).join('')||'(root)';
+  function walk(par,key,ctx,lk,path){
+    const v=par[key],isL=typeof key==='string'&&key.endsWith('_list');
+    const own=typeof key==='string'&&!isL?listValues(par[key+'_list']):null;
+    const opts=own!==null?own:listValues(lk!=null?findList(lk,ctx):null);
+    if(opts!==null&&!isL){res.push({path,label:label(path),opts,type:'string'});return}
+    const t=typeOf(v);
+    if(t==='object')walkObj(v,[...ctx,v],path);
+    else if(t==='array')v.forEach((_,i)=>walk(v,i,ctx,lk,[...path,i]));
+    else res.push({path,label:label(path),opts:null,type:t==='null'?'string':t});
+  }
+  function walkObj(o,ctx,path){Object.keys(o).forEach(k=>{if(k.endsWith('_list')&&Array.isArray(o[k]))return;walk(o,k,ctx,k,[...path,k])})}
+  const d=S.data;
+  if(Array.isArray(d))d.forEach((_,i)=>walk(d,i,[],null,[i]));
+  else if(d&&typeof d==='object')walkObj(d,[d],[]);
+  return res;
+}
+const getAt=(r,p)=>p.reduce((o,k)=>o==null?o:o[k],r);
+function setAt(r,p,v){let o=r;for(let i=0;i<p.length-1;i++)o=o[p[i]];o[p[p.length-1]]=v}
+const safeName=s=>String(s).replace(/[\\\/:*?"<>|\x00-\x1f]/g,'_').replace(/^\.+/,'').trim().slice(0,120);
+
+const V={vars:[],cur:null};
+function vBase(){return (S.name||'new').replace(/\.json$/i,'').replace(/^template$/,'new')}
+function vCurrentText(v){const c=getAt(S.data,v.path);return c==null?'':typeof c==='object'?'':String(c)}
+function openVariants(){
+  V.vars=collectVars();
+  if(!V.vars.length){toast('変更できる変数がありません');return}
+  const s=$('#vVar');s.textContent='';
+  V.vars.forEach((v,i)=>{const cv=vCurrentText(v);const o=el('option',null,v.label+(v.opts?'  ▼':'')+(cv!==''?'  （現在: '+cv+'）':''));o.value=i;s.append(o)});
+  s.value=0;vSelect();$('#vdlg').showModal();
+}
+function vSelect(){
+  const v=V.cur=V.vars[+$('#vVar').value],box=$('#vValBox');box.textContent='';
+  if(v.opts){
+    const t=el('label','t','値（候補から選択）');box.append(t);
+    const w=el('div','vopts');
+    v.opts.forEach(x=>{const l=el('label');const c=el('input');c.type='checkbox';c.checked=true;c.value=x;c.onchange=vUpdate;l.append(c,el('span',null,x===''?'(空)':x));w.append(l)});
+    const all=el('button','sm','全選択/全解除');all.type='button';
+    all.onclick=()=>{const cs=[...w.querySelectorAll('input')];const on=cs.some(c=>!c.checked);cs.forEach(c=>c.checked=on);vUpdate()};
+    box.append(w,all);
+    box.append(el('label','t','追加の値（任意・1行に1つ）'));
+  }else{
+    box.append(el('label','t','値（1行に1つ）'+({number:' ※数値',boolean:' ※true / false'}[v.type]||'')));
+  }
+  const ta=el('textarea');ta.id='vTa';ta.spellcheck=false;
+  ta.placeholder=v.type==='number'?'0.1\n0.5\n1':v.type==='boolean'?'true\nfalse':'値A\n値B\n値C';
+  ta.oninput=vUpdate;box.append(ta);vUpdate();
+}
+// 値の一覧とエラーを返す
+function vValues(){
+  const v=V.cur,vals=[];let err='';
+  const push=x=>{if(!vals.some(y=>y===x))vals.push(x)};
+  if(v.opts)[...$('#vValBox').querySelectorAll('input[type=checkbox]')].filter(c=>c.checked).forEach(c=>push(c.value));
+  $('#vTa').value.split('\n').map(s=>s.trim()).filter(s=>s!=='').forEach(s=>{
+    if(v.type==='number'&&!v.opts){const n=Number(s);if(isNaN(n)){err='数値でない値があります: '+s;return}push(n)}
+    else if(v.type==='boolean'&&!v.opts){if(s!=='true'&&s!=='false'){err='true / false で入力してください: '+s;return}push(s==='true')}
+    else push(s)});
+  return{vals,err};
+}
+function vFiles(){
+  const{vals,err}=vValues();if(err)return{err,files:[]};
+  if(!vals.length)return{err:'値を1つ以上選択・入力してください',files:[]};
+  let pat=$('#vPat').value.trim()||'{base}_{value}';
+  if(!/\{(value|n)\}/.test(pat))pat+='_{n}';
+  const used=new Set(),files=[];
+  vals.forEach((val,i)=>{
+    let n=safeName(pat.replace(/\{base\}/g,vBase()).replace(/\{value\}/g,val===''?'empty':val).replace(/\{n\}/g,i+1).replace(/\{path\}/g,V.cur.label))||'file';
+    n=n.replace(/\.json$/i,'');let u=n,k=2;while(used.has(u.toLowerCase()))u=n+'_'+k++;used.add(u.toLowerCase());
+    const d=clone(S.data);setAt(d,V.cur.path,val);
+    files.push({name:u+'.json',text:fmt(d)})});
+  return{err:'',files};
+}
+function vUpdate(){
+  const{err,files}=vFiles();$('#vErr').textContent=err;
+  const p=$('#vPrev');p.textContent=files.length?files.slice(0,10).map(f=>f.name).join('\n')+(files.length>10?'\n…ほか '+(files.length-10)+' 件':''):'—';
+  p.style.whiteSpace='pre';$('#vZip').disabled=$('#vDir').disabled=!!err||!files.length;
+  $('#vDir').hidden=!window.showDirectoryPicker;
+}
+// 非圧縮(store)のZIPを作る（外部ライブラリ不要）
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=~0;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(~c)>>>0};
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+  const D=new Date(),tm=(D.getHours()<<11)|(D.getMinutes()<<5)|(D.getSeconds()>>1),dt=((D.getFullYear()-1980)<<9)|((D.getMonth()+1)<<5)|D.getDate();
+  files.forEach(f=>{
+    const nm=enc.encode(f.name),data=enc.encode(f.text),crc=crc32(data);
+    const h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);
+    h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);
+    h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(h.buffer,nm,data);
+    const c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);
+    c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);
+    c.setUint16(28,nm.length,true);c.setUint32(42,off,true);
+    cen.push(c.buffer,nm);off+=30+nm.length+data.length});
+  const cs=cen.reduce((a,b)=>a+b.byteLength,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  return new Blob([...parts,...cen,e.buffer],{type:'application/zip'})}
+$('#vVar').onchange=vSelect;
+$('#vPat').oninput=vUpdate;
+$('#vZip').onclick=()=>{const{err,files}=vFiles();if(err||!files.length)return;
+  dlBlob(safeName(vBase())+'_variants.zip',makeZip(files));toast(files.length+' 件をZIPでダウンロードしました');$('#vdlg').close()};
+$('#vDir').onclick=async()=>{const{err,files}=vFiles();if(err||!files.length)return;
+  try{const dir=await showDirectoryPicker({mode:'readwrite'});
+    for(const f of files){const h=await dir.getFileHandle(f.name,{create:true});await writeH(h,f.text)}
+    toast(files.length+' 件を「'+dir.name+'」に保存しました（同名は上書き）');$('#vdlg').close()}
+  catch(e){if(e.name!=='AbortError')toast('保存に失敗: '+e.message)}};
+$('#bVar').onclick=openVariants;
+
+/* ---------- events ---------- */
+$('#bOpen').onclick=()=>openFile(false);
+$('#bTpl').onclick=()=>openFile(true);
+$('#bPaste').onclick=async()=>{const t=await ask('テンプレJSONを貼り付け','',true);if(t&&t.trim()&&await guard())load(t,'template.json',null,true)};
+$('#bSample').onclick=async()=>{if(!await guard())return;load('{"a":[],"b":{"size":[],"property":{"size":[],"size_list":["large","medium","small"],"label":[]}}}','sample_template.json',null,true)};
+$('#bReset').onclick=async()=>{if(!S.tpl){toast('テンプレが未読込です');return}if(!await ask('テンプレの初期状態に戻しますか？（編集内容は破棄）'))return;
+  S.data=clone(S.tpl);S.name=S.tplName;S.handle=null;S.isTpl=true;S.dirty=false;render()};
+$('#bExp').onclick=()=>{COL.clear();render()};
+$('#bCol').onclick=()=>{ALLC.forEach(i=>COL.add(i));render()};
+$('#bSave').onclick=save;$('#bSaveAs').onclick=saveAs;
+$('#tF').onclick=()=>{$('#cbtn').hidden=false;$('#tF').classList.add('on');$('#tJ').classList.remove('on');$('#jwrap').hidden=true;$('#form').hidden=false;render()};
+$('#tJ').onclick=()=>{$('#cbtn').hidden=true;$('#tJ').classList.add('on');$('#tF').classList.remove('on');$('#form').hidden=true;$('#jwrap').hidden=false;$('#jta').value=out();$('#jerr').textContent=''};
+$('#jta').oninput=()=>{try{S.data=JSON.parse($('#jta').value);$('#jerr').textContent='✓ 有効なJSON';dirty()}catch(e){$('#jerr').textContent='✗ '+e.message}};
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();e.shiftKey?saveAs():save()}});
+addEventListener('beforeunload',e=>{if(S.dirty){e.preventDefault();e.returnValue=''}});
+render();
+</script>
+</body>
+</html>
